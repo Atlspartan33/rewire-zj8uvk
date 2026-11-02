@@ -476,6 +476,45 @@ const MODULES = [
 <div class="use"><b>How you'll use it →</b> These five patterns plus the four deployment shapes in Week 7 are your entire redesign pattern language. Every row of your Redesign Canvas names one pattern and one shape — and because each pattern maps to a familiar team structure, you can explain any redesign to a non-technical VP in one sentence.</div>`},
 
         {t:"field", m:60, title:"Field: write your redesign thesis", d:"One page: 'What does AI-native mean at HealthEquity?' Define automate vs. augment vs. eliminate in your own words, with one HQY example each (claims processing, member services, HSA onboarding…). This doc becomes your north star — you'll revise it Week 13.", brief:null},
+
+        {t:"read", m:18, title:"Briefing: Anatomy of an agent — model, harness, loop",
+         d:"Source claims are from Anthropic's 'Building agents with the Claude Agent SDK' (2025) and the Claude Code glossary, and are marked; the rest is my read. Go deeper (optional): <a href='https://claude.com/blog/building-agents-with-the-claude-agent-sdk' target='_blank'>claude.com</a>.",
+         brief:`<h5>Why the vocabulary is confusing</h5>
+<p>"Agent" gets used for at least four different things — a model, a product, a saved prompt and an autonomous system — and vendors have every reason to stretch it. The fix is to stop asking "is it an agent?" and ask what each layer is doing. There are four.</p>
+
+<h5>The four layers</h5>
+<ul>
+<li><b>Model.</b> The reasoning engine — Opus, Sonnet, GPT, whatever sits underneath. It reads text and produces text, including requests to use a tool. On its own it can't open a file, send an email or check its own result.</li>
+<li><b>Harness.</b> The software around the model that turns those requests into actions. Source claim: the Claude Code glossary defines the agentic harness as "the tools, context management, and execution environment" around a model — Claude Code is the harness, Claude is the model inside it. Microsoft's Copilot Studio docs now use the same word for their runtimes. The harness runs the loop, executes tools, enforces permissions, loads standing instructions and memory, and decides what the model gets to see.</li>
+<li><b>The loop.</b> Source claim: Anthropic describes the agent's feedback loop as gather context → take action → verify the work → repeat. The loop is what makes something an agent. A system that answers once and stops isn't one, however it's branded.</li>
+<li><b>The design.</b> Who decides the path. In a <b>workflow</b>, you fixed the steps in advance (this week's Anthropic briefing). In an <b>agent</b>, the model chooses the next step from what the last one returned. Most real systems are workflows with agentic steps inside them.</li>
+</ul>
+
+<h5>A worked example</h5>
+<p>Take a research routine that runs twice a day: find new items across several sources, drop the ones already seen, filter against rules, rank what's left, write up the best few, and send a digest. Layer by layer. <b>Model:</b> whichever Claude model the run uses. <b>Harness:</b> Claude Code — it holds the email and search connectors, runs the document scripts, enforces what the run may touch, and loads the written spec. <b>Design:</b> a workflow — the steps are fixed: discover, dedupe, filter, rank, write up, send, log. <b>Loop:</b> inside some of those steps — searching, re-checking whether an item is still current, judging fit — the model picks what to do next from what it just found. The honest description is "a workflow with agentic steps," and that's the shape you'll design most often at HQY.</p>
+
+<h5>A notation for the whiteboard</h5>
+<p>Use one set of marks on every system sketch from here to Week 13:</p>
+<ul>
+<li><b>Square box</b> — a script: deterministic code, same result every run.</li>
+<li><b>Rounded box</b> — a model step. Add a <b>loop arrow</b> if the model picks its own next action inside it.</li>
+<li><b>Person</b> — a human decision or review.</li>
+<li><b>Diamond</b> — a check or gate: a threshold, a validation, a checker agent.</li>
+<li><b>Labeled arrows</b> — write what crosses each handoff: the brief, the record, the summary.</li>
+<li><b>Dashed outline</b> — anything that runs with nobody watching.</li>
+</ul>
+<p>Weeks 6–8 add to it: which executor runs each box, what crosses agent-to-agent arrows, and what changes inside the dashed line.</p>
+
+<h5>Where people get this wrong</h5>
+<ul>
+<li><b>Treating "agent" as a level of intelligence.</b> It's a design property — a loop with freedom to choose steps — and a smarter model doesn't create it.</li>
+<li><b>Buying the model, ignoring the harness.</b> The same model behaves very differently in different harnesses, because the harness decides its tools, context and permissions. Procurement debates about "which model" usually miss this.</li>
+<li><b>Assuming more autonomy is more advanced.</b> This week's Anthropic briefing argues the opposite: start with the simplest design that works.</li>
+</ul>
+
+<div class="mine"><b>My read — the harness is your governance surface →</b> For an enablement leader, the layer that matters most is the one least discussed. Models are swappable and improve every few months; the harness is where your organization's controls live — which connectors exist, what an agent may read and write, what gets logged, who approves. At HQY, Microsoft 365 Copilot is a harness IT already governs, and Claude Code is a second one. When someone asks "should we use agents?", the useful translation is: what loop does this work need, in which harness, with what permissions?</div>
+
+<div class="use"><b>How you'll use it →</b> Next week's ladder briefing uses these layers to sort the Copilot "agents" your team talks about. The notation becomes the drawing language for your Redesign Canvas in Week 6 and your capstone sketch in Week 13.</div>`},
       ]
     },
     {
@@ -527,6 +566,50 @@ const MODULES = [
 
         {t:"build", m:45, title:"Sketch the spectrum for one HQY function", d:"Pick one function (e.g., member services). Draw its workflows on a spectrum: human-only → AI-assisted → AI-executed w/ human checkpoints → straight-through. Most orgs cluster at stage 1–2; the redesign opportunity is the gap.", brief:null},
         {t:"field", m:45, title:"Field: interview one function leader", d:"30 min with one leader: 'Walk me through the last time this process broke.' Breakage stories reveal the real process, exceptions, and pain — the raw material for everything that follows.", brief:null},
+
+        {t:"read", m:18, title:"Briefing: Is it actually an agent? The agency ladder",
+         d:"Microsoft facts are from Microsoft Learn as checked in November 2026 and are marked. The product changes fast, so confirm against your own tenant before you teach it. The ladder and the test are my synthesis.",
+         brief:`<h5>The problem</h5>
+<p>Inside a Copilot shop, "agent" has come to mean anything someone configured and gave a name. Many of those are saved instructions with a document library attached: useful, but no different in kind from a well-written prompt. Saying "that's not really an agent" in a meeting sounds like gatekeeping. What works better is a ladder everyone can place things on, and a short test that does the placing.</p>
+
+<h5>The ladder</h5>
+<ul>
+<li><b>Rung 0 — Prompt template.</b> Saved instructions. The user still does everything else.</li>
+<li><b>Rung 1 — Grounded assistant.</b> Instructions plus a knowledge source it retrieves from. Answers questions about your content. Still one turn: you ask, it answers.</li>
+<li><b>Rung 2 — Tool-using assistant.</b> It can call actions — look up a record, create a ticket — but a person starts each request and is there for the result.</li>
+<li><b>Rung 3 — Agent.</b> It runs a loop: chooses its next step from what the last one returned, acts, checks, and continues until the goal is met or it hits a stop.</li>
+<li><b>Rung 4 — Unattended agent system.</b> It starts on a trigger or schedule, runs with nobody watching, and usually combines scripts, models and checks (Week 8's briefing on unattended runs).</li>
+</ul>
+
+<h5>The four-question test</h5>
+<ul>
+<li><b>1.</b> Who picks the next step — the model, or the user?</li>
+<li><b>2.</b> Can it change something (send, file, update), or only answer?</li>
+<li><b>3.</b> Does it check its own result and try again?</li>
+<li><b>4.</b> Does it run when nobody is there?</li>
+</ul>
+<p>Four "no" answers is rung 0 or 1. Each "yes" moves it up.</p>
+
+<h5>Where Microsoft's products sit — source claims</h5>
+<p>Microsoft's docs name two kinds of Microsoft 365 Copilot agent: <b>declarative agents</b> and <b>custom engine agents</b>. Copilot Studio is a tool that can build either kind, not a third type.</p>
+<ul>
+<li><b>Declarative agents built in Agent Builder</b> (inside Copilot): instructions and knowledge, no external actions, user-initiated only. <b>Rung 1.</b> Most of the "agents" people build for themselves are this.</li>
+<li><b>Declarative agents built in Copilot Studio</b> can add actions and connectors, but still run on Copilot's orchestrator and only when a user starts them. <b>Rung 2.</b></li>
+<li><b>Copilot Studio agents with generative orchestration and event triggers</b> — including scheduled triggers — choose and chain tools themselves and can start with no user present. <b>Rungs 3–4.</b> Two things to know: triggered runs use the agent author's credentials, and each trigger is billed.</li>
+<li><b>Custom engine agents</b> bring their own orchestration and can act without user input. Rungs 3–4, and an engineering project.</li>
+</ul>
+<p>Microsoft's marketing pages use a retrieval / task / autonomous spectrum, which maps roughly onto rungs 1, 2 and 3–4. Its technical docs don't use that spectrum, so treat it as marketing vocabulary.</p>
+
+<h5>Where people get this wrong</h5>
+<ul>
+<li><b>Treating the lower rungs as failures.</b> A rung 1 assistant over a clean policy library may be exactly right — Week 1's Anthropic briefing favors the simplest thing that works. The ladder describes; it doesn't grade.</li>
+<li><b>Arguing about the word.</b> You won't win "that's not an agent." You will win "it's a rung 1 — here's what rung 3 would let this process do."</li>
+<li><b>Confusing the tool's rung with the work's stage.</b> This week's spectrum (human-only → AI-assisted → AI-executed with checkpoints → straight-through) describes the <i>work</i>. The ladder describes the <i>tool</i>. A rung 3 agent can sit inside work that's only AI-assisted — and should, wherever a person still owns the call.</li>
+</ul>
+
+<div class="mine"><b>My read — the sentence for your team →</b> "An agent decides its next step based on what its last step returned, and it can act, not just answer. Most of what we've built so far is rung 1 and 2: assistants with good instructions and our content behind them. That's real value. The question for each process is whether the work needs the loop — and if it runs unattended, who's accountable for it." That framing respects what people built, gives them a way up, and moves the conversation from the word to the work, which is where your redesign method lives.</div>
+
+<div class="use"><b>How you'll use it →</b> In this week's spectrum sketch, add a second label to each workflow: the rung of the tool currently used on it. The gaps — high-volume work sitting on rung 0 or 1 — are your first candidates. Run the four questions on three Copilot agents your team is proud of before you bring the ladder to them, so the examples are theirs.</div>`},
       ]
     }
   ]
@@ -763,6 +846,33 @@ const MODULES = [
 </ul>
 <div class="use"><b>How you'll use it →</b> Your scores are a first, tiny eval (Week 11 makes this rigorous). And the fumbled atoms tell you where the human checkpoints belong on your canvas — evidence, not vibes. Ten minutes of this in a stakeholder meeting, on their cases, is worth more than any deck you will ever build.</div>`},
         {t:"field", m:45, title:"Field: pressure-test the canvas with the operator", d:"Show the operator your redesign. Their objections are gold: each one is either a missed exception (fix the design) or fear (note it for Module 5). Log which.", brief:null},
+
+        {t:"read", m:18, title:"Briefing: The right executor for each atom — scripts, small models, big models, people",
+         d:"My synthesis — the practical follow-on to this week's decomposition briefing. Model prices change often; check current price sheets before any number goes into a business case.",
+         brief:`<h5>The move</h5>
+<p>Decomposition tells you what the atoms are. The next question is <b>who executes each one</b> — and the answer is rarely just "the AI." Mature agentic workflows look less like one clever model and more like a crew: deterministic code for every step with a written rule, a small fast model for high-volume language tasks, a large model for the few steps that need real reasoning, and a person wherever accountability has to sit. When someone describes an impressive multi-model workflow — an enterprise risk review that uses different models at different stages with scripts in between — this is what they built. The sophistication isn't in any one agent. It's in the assignment.</p>
+
+<h5>The four executors</h5>
+<ul>
+<li><b>Script (code).</b> Dedupe, date math, totals, lookups, format checks, "is this field empty," moving a file, sending the email once its content is final. Free, instant, exact, and identical on every run. The test: <i>if you can write the rule down and applying it needs no understanding of language, it's a script.</i> Using a model here buys a cost and a small, silent error rate in exchange for nothing.</li>
+<li><b>Small model.</b> Classify, route, extract, screen — the atoms this week's decomposition briefing rated most reliable, run at volume. Several times cheaper and faster per call than a frontier model, and on these atoms usually just as accurate. This is where the volume lives, so it's where the money is.</li>
+<li><b>Large model.</b> Judge against a fuzzy standard, plan an open-ended task, write something a person will act on. Few steps, high value per call. Spend here deliberately.</li>
+<li><b>Person.</b> Decisions with regulated accountability or high error cost, and the exceptions everything else routes to. Week 7's exception queues are this executor's inbox.</li>
+</ul>
+
+<h5>A worked example</h5>
+<p>Re-read the twice-daily research routine from Week 1's anatomy briefing as executor assignments. Pulling new items from sources is tool work; dropping the ones already seen, against a ledger, is <b>script</b> work — a ledger lookup should never be a judgment call. Screening against the rules is <b>small-model</b> work, or a script wherever the rule is exact, like a dollar threshold. Scoring fit against weighted criteria, flagging what's missing, and writing up the top items without inventing anything are <b>large-model</b> work. Deciding what to act on belongs to a <b>person</b>. Every pipeline you'll redesign at HQY has the same anatomy; this one is just smaller.</p>
+
+<h5>Where people get this wrong</h5>
+<ul>
+<li><b>Model everywhere.</b> Asking a model to dedupe a list, add up a column or check a date. It will usually be right, which is the problem — "usually" is a silent error rate on a step that should have none, and it can't be audited the way a ten-line script can.</li>
+<li><b>Biggest model to be safe.</b> A frontier model on every step costs more and waits longer without being more accurate on easy atoms. Safety comes from structure and checks, not model size — "structure beats scale," again.</li>
+<li><b>The false economy.</b> Putting a small model on the judgment step to save money, then spending ten times the savings on human review of its mistakes.</li>
+</ul>
+
+<div class="mine"><b>My read — why this is an enablement argument, not an engineering one →</b> Executor assignment is how you answer the two questions every exec eventually asks about an AI workflow: <i>why does it cost this much,</i> and <i>how do we know it's right.</i> Every step you move to a script costs nothing, never drifts, and needs no model validation — which matters once SR 11-7 (Week 8) makes each model step something risk has to sign off on. Fewer model steps is a smaller governance surface. And in HQY's Microsoft stack the script layer usually already exists: Power Automate flows and existing system rules are executors your redesigns should reuse before anyone builds something new.</div>
+
+<div class="use"><b>How you'll use it →</b> Add an <b>executor</b> column to the Redesign Canvas — script / small model / large model / person — one per atom. When you sketch a system on a whiteboard, draw scripts as square boxes and model steps as rounded ones; the ratio between them is the first thing a good reviewer will look at.</div>`},
       ]
     },
     {
@@ -835,6 +945,36 @@ const MODULES = [
 </ul>
 <div class="use"><b>How you'll use it →</b> Your two-threshold table is a miniature trust ladder with real numbers in it. Bring it to the stakeholder conversation — "here's what happens at each setting" beats any abstract reassurance you could offer.</div>`},
         {t:"field", m:40, title:"Field: find one existing exception queue at HQY", d:"Somewhere at HQY a human queue already reviews edge cases (fraud flags, claim denials, KYC). Study how it works — thresholds, staffing, SLAs. You're going to build more of these; steal the institutional pattern.", brief:null},
+
+        {t:"read", m:20, title:"Briefing: Subagents — delegation is the skill",
+         d:"Source claims are from Anthropic's write-up of its multi-agent research system (2025) and the Claude Code docs, and are marked; the rest is my read. Go deeper (optional): <a href='https://www.anthropic.com/engineering/built-multi-agent-research-system' target='_blank'>anthropic.com</a>.",
+         brief:`<h5>What a subagent actually is</h5>
+<p>Week 1's orchestrator-workers pattern, made concrete. A lead agent starts another agent and hands it a <b>brief</b>. The subagent runs its own loop in a <b>fresh context</b>: it hasn't seen the conversation, the files the lead read, or what the lead already ruled out. It can have a narrower toolset — a reviewer that can read but not edit — and a different model. When it finishes, the lead receives <b>only its summary</b>. In Claude Code a subagent is defined in a small file: a description of when to use it, its allowed tools, and its model. Your own reviewer, researcher and UX-auditor agents are exactly this.</p>
+
+<h5>Four reasons to delegate — and only four</h5>
+<ul>
+<li><b>Parallel, independent work.</b> Five sources to research, four files to check, three options to compare — none needing another's result.</li>
+<li><b>A clean context.</b> The lead stays on the decision; the worker absorbs the file dumps and returns the conclusion.</li>
+<li><b>An unanchored second opinion.</b> A checker that didn't write the thing and hasn't been told what the writer believes.</li>
+<li><b>Narrower permissions.</b> An auditor that can't edit can't quietly "fix" the evidence it was sent to measure.</li>
+</ul>
+
+<h5>What it costs — source claims</h5>
+<p>Anthropic's account of its own multi-agent research system is unusually candid. Multi-agent runs used roughly <b>15× the tokens of a chat</b>. They paid off on <b>broad, parallelizable</b> work like research, and fit poorly where agents must share context or depend on one another step by step — most coding was their example. Their biggest lever was the lead's instructions: vague delegation produced duplicated work and gaps, so they taught the orchestrator to give each worker an <b>objective, an output format, guidance on tools and sources, and clear task boundaries</b>.</p>
+
+<h5>The brief is the product</h5>
+<p>A subagent knows only what you tell it, so its output is capped by the brief. A good one covers the goal and why it matters, what's already known or ruled out, where to look, what's out of scope, what "done" looks like, and what shape to return. Two traps: <b>handing over your hypothesis</b> ("confirm that X causes Y") gets it confirmed, and mistakes come back in the same confident tone as findings — so anything consequential gets checked, not trusted.</p>
+
+<h5>Where people get this wrong</h5>
+<ul>
+<li><b>Agent org charts.</b> A "CEO agent" managing a "manager agent" managing "worker agents." Each layer is a handoff, each handoff loses context, and Week 3 already showed you what handoffs do to a process. Add an agent only when one of the four reasons applies.</li>
+<li><b>Delegating the small stuff.</b> A check you could do in three steps costs more to brief than to do.</li>
+<li><b>Grading your own homework.</b> A checker shown the maker's reasoning tends to agree with it. Give it the artifact and the criteria, not the conclusion. Evaluator-optimizer only works when the evaluator is independent — lab 2's miscalibrated-confidence lesson, applied to agents.</li>
+</ul>
+
+<div class="mine"><b>My read — the enablement translation →</b> A subagent is a contractor, not an employee: it works from a statement of work, has no hallway context, and hands back a deliverable. That makes <b>writing a brief</b> the transferable skill. It's the same skill whether the worker is a Claude subagent, a Copilot Studio agent, an offshore team or a new hire — and most people in your org have never been taught it, because chat never required it. Chat forgives a lazy ask: you see the bad answer and rephrase. Delegation doesn't: the worker runs off with your vagueness and comes back confident. If you teach one thing in agent training, teach the brief.</div>
+
+<div class="use"><b>How you'll use it →</b> On any agent-system sketch, label every arrow between agents with what crosses it — the brief going out, the summary coming back. Those arrows are handoffs, and Week 3's %C/A question applies: how often does what comes back need correcting? Wherever a checker appears on your canvas, note what it is <i>not</i> allowed to see.</div>`},
       ]
     },
     {
@@ -901,6 +1041,37 @@ const MODULES = [
 </ul>
 <div class="use"><b>How you'll use it →</b> The scoping table slots straight into this week's Regulated Redesign Checklist, and the method — test with less, prove what's needed — becomes your standing answer to "why does the AI need to see this data?"</div>`},
         {t:"field", m:40, title:"Field: coffee with risk/compliance", d:"Find your counterpart in compliance. Show them the checklist draft, ask what's missing. You want them co-authoring your playbook by Week 13, not reviewing it.", brief:null},
+
+        {t:"read", m:18, title:"Briefing: Running unattended — what changes when nobody's watching",
+         d:"My synthesis, with a personal research routine as the worked example. Pairs with this week's NIST and SR 11-7 briefings: unattended runs are where those frameworks stop being abstract.",
+         brief:`<h5>The test</h5>
+<p>Take a workflow that works well when you run it at 2pm, watching. Now schedule it for 6am. Same instructions, same tools, same model — and most of the design changes, because five things a watching human quietly supplied are gone:</p>
+<ul>
+<li><b>Nobody approves.</b> Every permission must be decided in advance. The allowlist — what it may read, write and send, and where — becomes a design document, and in a regulated shop a governance artifact.</li>
+<li><b>Nobody answers questions.</b> Every ambiguity has to resolve to a stated default or a stop. "Ask the user" isn't available at 6am.</li>
+<li><b>Nobody notices bad output.</b> Verification has to be built in: programmatic checks, a separate checker, thresholds that route doubt to a queue (Week 7).</li>
+<li><b>Nobody notices failure.</b> A run where the data source was down and a run where there was genuinely nothing new look identical unless you design them not to.</li>
+<li><b>Nobody can reconstruct it.</b> The run log — what it saw, what it decided, what it did — is the only witness.</li>
+</ul>
+
+<h5>One routine, two versions</h5>
+<p>Picture the twice-daily research routine from Week 1's anatomy briefing written two ways. The interactive version assumes a human is watching: when a tool needs approval or a connector is down, it asks. The scheduled version runs under a <b>time budget</b> with hard cutoffs; it <b>falls back</b> when a connector is down instead of asking; it writes a <b>run-log line</b> every time and sends a <b>heartbeat</b>, so silence means something. And where the output goes matters: a digest addressed to the routine's own author can go out directly, while one addressed to anyone else is only ever <b>drafted</b> for review — a blast-radius decision: an unattended run sends only where a mistake is cheap. That is the whole discipline in miniature. HQY needs it designed for member money.</p>
+
+<h5>Design rules for unattended runs</h5>
+<ul>
+<li><b>Fail loud.</b> Distinguish "nothing new" from "couldn't look," and report both, differently.</li>
+<li><b>Gate the write actions.</b> Draft before send, queue before post, propose before change — until the run history earns autonomy one step at a time (Week 7's trust ladder, applied over time).</li>
+<li><b>Safe to re-run.</b> If it runs twice, nothing happens twice — no double emails, no duplicate tickets. A ledger of what's been done is the usual answer.</li>
+<li><b>Bounded.</b> A time or cost budget and a stopping condition, so a confused loop ends instead of running all morning.</li>
+<li><b>A health report every run.</b> What ran, how many items, what was skipped and why, what fell back.</li>
+</ul>
+
+<h5>Where people get this wrong</h5>
+<p>"It worked when I watched it." Attended success predicts unattended success poorly, because the attended run had a human quietly catching things. And the most common shortcut — granting a scheduled run broad permissions because the approval prompts were annoying — removes exactly the control the missing human used to provide.</p>
+
+<div class="mine"><b>My read — this is the real line between an assistant and an agent system →</b> In your org, the honest dividing line isn't the word "agent" on a product page; it's whether the thing runs without a person in the loop. Nearly all Copilot use at HQY today sits on the attended side, which is fine and safe. The moment a workflow crosses to unattended, three of this week's questions turn concrete: <b>who is accountable</b> for a decision made at 6am, <b>what is the audit trail</b>, and <b>who approved the permission set</b>. Bring your compliance counterpart in at that line, not after it — a permission allowlist and a run log are controls they already understand, written for a new kind of worker.</div>
+
+<div class="use"><b>How you'll use it →</b> Flag every step on your canvas <b>attended</b> or <b>unattended</b>, and bolt five questions onto the Regulated Redesign Checklist for any unattended step: what's pre-approved, what's the default on ambiguity, what checks it, how does it fail loud, and where's the log.</div>`},
       ]
     }
   ]
